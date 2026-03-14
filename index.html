@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中資訊科技：排序演算法 (Sorting Algorithms)</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入圓潤可愛的字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        'sky-blue': '#87CEEB',
+                        'bright-orange': '#FFA500',
+                        'bright-yellow': '#FFD700',
+                        'grass-green': '#7CFC00',
+                        'soft-yellow': '#FFF9C4',
+                        'soft-blue': '#E1F5FE',
+                        'soft-green': '#F1F8E9',
+                        'soft-orange': '#FFE0B2'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f0f8ff; /* 淺藍色背景基底 */
+            overflow-x: hidden;
+        }
+
+        /* 氣泡背景動畫 */
+        .bubble {
+            position: absolute;
+            bottom: -20px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(135, 206, 235, 0.4));
+            border-radius: 50%;
+            animation: float 10s infinite ease-in;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(1) translateX(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-50vh) scale(1.2) translateX(20px);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-120vh) scale(0.8) translateX(-20px);
+                opacity: 0;
+            }
+        }
+
+        /* 卡片 Hover 效果 */
+        .hover-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .hover-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 圖示跳動動畫 */
+        @keyframes bounceIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .hover-card:hover .bounce-icon {
+            animation: bounceIcon 0.6s infinite alternate ease-in-out;
+        }
+
+        /* 數字方塊樣式 */
+        .num-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: white;
+            margin: 0 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="relative min-h-screen text-gray-800 pb-16">
+
+    <!-- 動態氣泡容器 -->
+    <div id="bubbles-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- 主要內容區 -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 py-10 space-y-12">
+        
+        <!-- 大標題 -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-bright-orange via-bright-yellow to-grass-green drop-shadow-sm mb-4">
+                🚀 進入排序演算法的世界！
+            </h1>
+            <p class="text-xl text-gray-600 font-bold">國中資訊科技 8年級專屬學習網</p>
+        </header>
+
+        <!-- 第一區：排序是什麼 -->
+        <section class="hover-card bg-white rounded-3xl p-6 md:p-8 shadow-lg border-4 border-sky-blue relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-soft-blue rounded-bl-full -z-10 opacity-50"></div>
+            <h2 class="text-3xl font-black mb-6 flex items-center text-sky-600">
+                <span class="text-5xl mr-3 bounce-icon">📊</span> 什麼是排序（Sorting）？
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <p class="text-xl font-bold leading-relaxed mb-4">
+                        排序就是把一組資料，<br>
+                        <span class="text-bright-orange text-2xl bg-soft-yellow px-2 rounded-lg">依照某種規則重新排列。</span>
+                    </p>
+                    <div class="bg-gray-50 rounded-2xl p-4 shadow-inner mb-4">
+                        <div class="mb-3">
+                            <span class="font-bold text-gray-500 block mb-2">🔴 原始資料：</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="num-box bg-gray-400">9</span>
+                                <span class="num-box bg-gray-400">7</span>
+                                <span class="num-box bg-gray-400">2</span>
+                                <span class="num-box bg-gray-400">5</span>
+                                <span class="num-box bg-gray-400">4</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="font-bold text-grass-green block mb-2">🟢 排序後：</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="num-box bg-grass-green">2</span>
+                                <span class="num-box bg-grass-green">4</span>
+                                <span class="num-box bg-grass-green">5</span>
+                                <span class="num-box bg-grass-green">7</span>
+                                <span class="num-box bg-grass-green">9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4 text-lg font-bold">
+                    <div class="bg-soft-blue p-4 rounded-xl border-2 border-sky-blue">
+                        <p class="flex items-center text-sky-700">
+                            <span class="text-3xl mr-2">⬆</span> 
+                            遞增排序 (由小到大)
+                        </p>
+                    </div>
+                    <div class="bg-soft-orange p-4 rounded-xl border-2 border-bright-orange">
+                        <p class="flex items-center text-orange-700">
+                            <span class="text-3xl mr-2">⬇</span> 
+                            遞減排序 (由大到小)
+                        </p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300">
+                        <p class="text-gray-500 mb-2">🌟 生活例子：</p>
+                        <ul class="grid grid-cols-2 gap-2 text-base">
+                            <li class="flex items-center"><span class="mr-2">🏫</span> 成績排名</li>
+                            <li class="flex items-center"><span class="mr-2">📚</span> 書本編號</li>
+                            <li class="flex items-center"><span class="mr-2">📱</span> 商品價格</li>
+                            <li class="flex items-center"><span class="mr-2">🎮</span> 遊戲排行榜</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第二區：為什麼要學排序 -->
+        <section>
+            <h2 class="text-3xl font-black mb-8 text-center text-gray-700">
+                <span class="text-4xl inline-block animate-pulse">🤔</span> 為什麼要學排序演算法？
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 卡片 1 -->
+                <div class="hover-card bg-soft-yellow rounded-3xl p-6 shadow-md border-b-4 border-bright-yellow text-center group">
+                    <div class="text-6xl mb-4 bounce-icon">🔍</div>
+                    <h3 class="text-xl font-bold mb-2">更快找到資料</h3>
+                    <p class="text-gray-600 font-semibold">例如找班上前3名<br>或找最低分</p>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="hover-card bg-soft-blue rounded-3xl p-6 shadow-md border-b-4 border-sky-blue text-center group">
+                    <div class="text-6xl mb-4 bounce-icon">📊</div>
+                    <h3 class="text-xl font-bold mb-2">幫助資料分析</h3>
+                    <p class="text-gray-600 font-semibold">排序後<br>資料更容易比較</p>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="hover-card bg-soft-green rounded-3xl p-6 shadow-md border-b-4 border-grass-green text-center group">
+                    <div class="text-6xl mb-4 bounce-icon">💻</div>
+                    <h3 class="text-xl font-bold mb-2">程式設計基礎</h3>
+                    <p class="text-gray-600 font-semibold">很多應用程式<br>都需要先排序資料</p>
+                </div>
+                <!-- 卡片 4 -->
+                <div class="hover-card bg-soft-orange rounded-3xl p-6 shadow-md border-b-4 border-bright-orange text-center group">
+                    <div class="text-6xl mb-4 bounce-icon">🤖</div>
+                    <h3 class="text-xl font-bold mb-2">AI與大數據</h3>
+                    <p class="text-gray-600 font-semibold">搜尋引擎、資料分析<br>推薦系統都需要</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第三區：排序演算法三大重點 -->
+        <section class="bg-gray-800 rounded-3xl p-8 shadow-xl text-white relative overflow-hidden" style="background-color: #FFF9C4; color: #333;">
+            <h2 class="text-3xl font-black mb-8 text-center text-bright-orange">
+                <span class="text-4xl">🧠</span> 排序法的核心概念
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 重點 1 -->
+                <div class="hover-card bg-white rounded-2xl p-6 shadow-lg border-2 border-pink-300 text-center group flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-full bg-pink-100 flex items-center justify-center text-4xl mb-4 bounce-icon">🔁</div>
+                    <h3 class="text-2xl font-bold mb-2 text-pink-500">重複比較</h3>
+                    <p class="font-bold text-gray-500">排序法通常會<br>「比較資料大小」</p>
+                </div>
+                <!-- 重點 2 -->
+                <div class="hover-card bg-white rounded-2xl p-6 shadow-lg border-2 border-purple-300 text-center group flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center text-4xl mb-4 bounce-icon">🔄</div>
+                    <h3 class="text-2xl font-bold mb-2 text-purple-500">交換位置</h3>
+                    <p class="font-bold text-gray-500">如果發現順序錯誤<br>就會交換資料</p>
+                </div>
+                <!-- 重點 3 -->
+                <div class="hover-card bg-white rounded-2xl p-6 shadow-lg border-2 border-teal-300 text-center group flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center text-4xl mb-4 bounce-icon">📈</div>
+                    <h3 class="text-2xl font-bold mb-2 text-teal-500">逐步完成</h3>
+                    <p class="font-bold text-gray-500">每一輪排序<br>資料會越來越接近正確</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第四區：三種排序演算法 -->
+        <section>
+            <h2 class="text-4xl font-black mb-10 text-center text-gray-700">
+                🚀 三大經典排序法
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- 插入排序 -->
+                <div class="hover-card bg-white rounded-3xl p-8 shadow-xl border-t-8 border-bright-orange flex flex-col items-center text-center group">
+                    <div class="text-7xl mb-4 bounce-icon">🃏</div>
+                    <h3 class="text-2xl font-black mb-3 text-gray-800">插入排序</h3>
+                    <p class="text-gray-500 font-bold mb-8 flex-grow">
+                        像整理手上的撲克牌一樣<br>
+                        一張一張插入到正確位置！
+                    </p>
+                    <a href="https://btosichen.github.io/Insertion-Sort/" target="_blank" 
+                       class="w-full block bg-bright-orange hover:bg-orange-500 text-white font-black text-xl py-4 px-6 rounded-2xl shadow-lg transition-colors duration-300 transform active:scale-95">
+                        👉 開始體驗
+                    </a>
+                </div>
+
+                <!-- 選擇排序 -->
+                <div class="hover-card bg-white rounded-3xl p-8 shadow-xl border-t-8 border-grass-green flex flex-col items-center text-center group">
+                    <div class="text-7xl mb-4 bounce-icon">🔍</div>
+                    <h3 class="text-2xl font-black mb-3 text-gray-800">選擇排序</h3>
+                    <p class="text-gray-500 font-bold mb-8 flex-grow">
+                        每一輪都在尋找最小值<br>
+                        找到後就把它放到最前面！
+                    </p>
+                    <a href="https://btosichen.github.io/selection-sort/" target="_blank" 
+                       class="w-full block bg-grass-green hover:bg-green-500 text-white font-black text-xl py-4 px-6 rounded-2xl shadow-lg transition-colors duration-300 transform active:scale-95">
+                        👉 開始體驗
+                    </a>
+                </div>
+
+                <!-- 氣泡排序 -->
+                <div class="hover-card bg-white rounded-3xl p-8 shadow-xl border-t-8 border-sky-blue flex flex-col items-center text-center group">
+                    <div class="text-7xl mb-4 bounce-icon">🫧</div>
+                    <h3 class="text-2xl font-black mb-3 text-gray-800">氣泡排序</h3>
+                    <p class="text-gray-500 font-bold mb-8 flex-grow">
+                        相鄰的數字不斷互相比較<br>
+                        較大的數字會慢慢浮到右邊！
+                    </p>
+                    <a href="https://btosichen.github.io/2026BubbleSort/" target="_blank" 
+                       class="w-full block bg-sky-blue hover:bg-blue-400 text-white font-black text-xl py-4 px-6 rounded-2xl shadow-lg transition-colors duration-300 transform active:scale-95">
+                        👉 開始體驗
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 底部提示 -->
+        <footer class="mt-16 bg-bright-yellow rounded-2xl p-6 shadow-md border-4 border-yellow-400 transform rotate-1 hover:rotate-0 transition-transform duration-300">
+            <div class="flex items-center justify-center space-x-4">
+                <span class="text-5xl animate-bounce">💡</span>
+                <div>
+                    <h4 class="text-xl font-black text-orange-600 mb-1">小提示</h4>
+                    <p class="font-bold text-gray-700">排序是很多演算法的基礎，學會排序，就像學會程式設計的重要第一步！</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- 產生背景氣泡的 JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('bubbles-container');
+            const bubbleCount = 20; // 氣泡數量
+
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                // 隨機大小
+                const size = Math.random() * 60 + 20; // 20px 到 80px
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                
+                // 隨機水平位置
+                bubble.style.left = `${Math.random() * 100}vw`;
+                
+                // 隨機動畫延遲與持續時間
+                bubble.style.animationDelay = `${Math.random() * 10}s`;
+                bubble.style.animationDuration = `${Math.random() * 8 + 8}s`;
+
+                container.appendChild(bubble);
+            }
+        });
+    </script>
+</body>
+</html>
